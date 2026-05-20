@@ -1,0 +1,659 @@
+---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RecStudent — Student Records System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="not-logged-in">
+
+  
+  <div id="login-container" class="login-container">
+    <div class="login-box">
+      <div class="login-header">
+        <h2>Rec<span>Student</span></h2>
+        <p>Sign in to your account to continue</p>
+      </div>
+      <form id="form-login" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label class="form-label" for="login-username">Username</label>
+          <input class="form-input" id="login-username" type="text" placeholder="Enter username..."
+            autocomplete="username">
+          <span class="form-error" id="err-login-username">Username is required.</span>
+        </div>
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label" for="login-password">Password</label>
+          <input class="form-input" id="login-password" type="password" placeholder="Enter password..."
+            autocomplete="current-password">
+          <span class="form-error" id="err-login-password">Password is required.</span>
+        </div>
+        <div class="login-feedback" id="login-feedback"></div>
+        <button class="btn btn-primary" type="submit"
+          style="margin-top: 24px; width: 100%; justify-content: center; height: 42px;">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h1>Rec<span>Student</span></h1>
+        <p>Student Records System</p>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">Main Menu</div>
+        <a onclick="showPage('dashboard')" id="nav-dashboard" class="active">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a onclick="showPage('students')" id="nav-students">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path
+              d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z" />
+          </svg>
+          Students
+        </a>
+        <a onclick="showPage('courses')" id="nav-courses">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3Z" />
+            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z" />
+          </svg>
+          Courses
+        </a>
+        <a onclick="showPage('enrollments')" id="nav-enrollments">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          Enrollments
+        </a>
+      </nav>
+      <div class="sidebar-bottom">
+        <p>RecStudent v1.0 &mdash; Live MySQL Database Connected</p>
+      </div>
+    </aside>
+
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumb">
+            RecStudent / <strong id="topbar-title">Dashboard</strong>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-pill">
+            <div class="user-avatar" id="topbar-user-avatar">AD</div>
+            <span class="user-name" id="topbar-user-name">Admin</span>
+          </div>
+          <button class="btn btn-secondary btn-logout" onclick="logout()"
+            style="padding: 6px 12px; font-size: 12px; height: 32px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+              style="width: 14px; height: 14px;">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+
+
+        <section class="page active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <h2>Dashboard</h2>
+              <p>Overview of your student records system</p>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Students</div>
+              <div class="stat-value" id="stat-students">0</div>
+              <div class="stat-sub">registered in system</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Active Courses</div>
+              <div class="stat-value" id="stat-courses">0</div>
+              <div class="stat-sub">available this term</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Enrollments</div>
+              <div class="stat-value" id="stat-enrollments">0</div>
+              <div class="stat-sub">total course enrollments</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg. GPA</div>
+              <div class="stat-value" id="stat-gpa">–</div>
+              <div class="stat-sub">across all students</div>
+            </div>
+          </div>
+          <div class="dashboard-grid">
+            <div class="dash-card">
+              <h3>
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3Z" />
+                </svg>
+                Students by Course
+              </h3>
+              <div id="dash-by-course">
+                <p style="color:var(--text-muted);font-size:13px;">No data yet.</p>
+              </div>
+            </div>
+            <div class="dash-card">
+              <h3>
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
+                  <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z" />
+                </svg>
+                Grade Distribution
+              </h3>
+              <div id="dash-grades">
+                <p style="color:var(--text-muted);font-size:13px;">No data yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <section class="page" id="page-students">
+          <div class="page-header">
+            <div>
+              <h2>Students</h2>
+              <p>Manage student records — create, view, update, and delete.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddStudent()">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add Student
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input class="search-input" id="student-search" type="text" placeholder="Search by name, email, or ID…"
+                  oninput="renderStudents()">
+              </div>
+              <select class="filter-select" id="student-filter-course" onchange="renderStudents()">
+                <option value="">All Courses</option>
+              </select>
+              <select class="filter-select" id="student-filter-status" onchange="renderStudents()">
+                <option value="">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Graduated">Graduated</option>
+              </select>
+            </div>
+            <div id="student-count" style="font-size:13px;color:var(--text-muted);white-space:nowrap;"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" onclick="sortStudents('name')">Student <span class="sort-arrow">↕</span></th>
+                  <th class="sortable" onclick="sortStudents('student_id')">ID <span class="sort-arrow">↕</span></th>
+                  <th>Course</th>
+                  <th class="sortable" onclick="sortStudents('year_level')">Year <span class="sort-arrow">↕</span></th>
+                  <th class="sortable" onclick="sortStudents('gpa')">GPA <span class="sort-arrow">↕</span></th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody">
+              </tbody>
+            </table>
+            <div id="students-empty" class="empty-state" style="display:none;">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path
+                  d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z" />
+              </svg>
+              <h3>No students found</h3>
+              <p>Try adjusting your search or filters, or add a new student.</p>
+            </div>
+            <div class="pagination" id="students-pagination"></div>
+          </div>
+        </section>
+
+
+        <section class="page" id="page-courses">
+          <div class="page-header">
+            <div>
+              <h2>Courses</h2>
+              <p>Manage course offerings and department programs.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddCourse()">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add Course
+            </button>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input class="search-input" id="course-search" type="text" placeholder="Search courses…"
+                  oninput="renderCourses()">
+              </div>
+              <select class="filter-select" id="course-filter-dept" onchange="renderCourses()">
+                <option value="">All Departments</option>
+              </select>
+            </div>
+            <div id="course-count" style="font-size:13px;color:var(--text-muted);white-space:nowrap;"></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Course Name</th>
+                  <th>Code</th>
+                  <th>Department</th>
+                  <th>Units</th>
+                  <th>Students Enrolled</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="courses-tbody"></tbody>
+            </table>
+            <div id="courses-empty" class="empty-state" style="display:none;">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3Z" />
+                <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z" />
+              </svg>
+              <h3>No courses found</h3>
+              <p>Add your first course to get started.</p>
+            </div>
+            <div class="pagination" id="courses-pagination"></div>
+          </div>
+        </section>
+
+
+        <section class="page" id="page-enrollments">
+          <div class="page-header">
+            <div>
+              <h2>Enrollments</h2>
+              <p>Track and manage student course enrollments and grades.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddEnrollment()">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              New Enrollment
+            </button>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input class="search-input" id="enrollment-search" type="text" placeholder="Search enrollments…"
+                  oninput="renderEnrollments()">
+              </div>
+              <select class="filter-select" id="enrollment-filter-grade" onchange="renderEnrollments()">
+                <option value="">All Grades</option>
+                <option>1.0</option>
+                <option>1.25</option>
+                <option>1.5</option>
+                <option>1.75</option>
+                <option>2.0</option>
+                <option>2.25</option>
+                <option>2.5</option>
+                <option>2.75</option>
+                <option>3.0</option>
+                <option>5.0</option>
+                <option>INC</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>School Year</th>
+                  <th>Semester</th>
+                  <th>Grade</th>
+                  <th>Remarks</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="enrollments-tbody"></tbody>
+            </table>
+            <div id="enrollments-empty" class="empty-state" style="display:none;">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <h3>No enrollments yet</h3>
+              <p>Enroll a student in a course to get started.</p>
+            </div>
+            <div class="pagination" id="enrollments-pagination"></div>
+          </div>
+        </section>
+
+
+      </main>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="modal-student">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-student-title">Add Student</h3>
+          <p id="modal-student-sub">Fill in the student details below.</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-student')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="form-student" onsubmit="return false;">
+          <input type="hidden" id="student-edit-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">First Name <span>*</span></label>
+              <input class="form-input" id="s-first_name" placeholder="e.g. Maria">
+              <span class="form-error" id="err-s-first_name">First name is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name <span>*</span></label>
+              <input class="form-input" id="s-last_name" placeholder="e.g. Santos">
+              <span class="form-error" id="err-s-last_name">Last name is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Student ID <span>*</span></label>
+              <input class="form-input" id="s-student_id" placeholder="e.g. 2023-00001">
+              <span class="form-error" id="err-s-student_id">Student ID is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address <span>*</span></label>
+              <input class="form-input" id="s-email" type="email" placeholder="e.g. maria@email.com">
+              <span class="form-error" id="err-s-email">Valid email is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input class="form-input" id="s-phone" placeholder="e.g. 09xx-xxx-xxxx">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Birth Date</label>
+              <input class="form-input" id="s-birth_date" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Year Level <span>*</span></label>
+              <select class="form-select" id="s-year_level">
+                <option value="">Select…</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+              </select>
+              <span class="form-error" id="err-s-year_level">Year level is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">GPA</label>
+              <input class="form-input" id="s-gpa" type="number" step="0.01" min="1" max="5" placeholder="1.00 – 5.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="s-status">
+                <option>Active</option>
+                <option>Inactive</option>
+                <option>Graduated</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Address</label>
+              <textarea class="form-textarea" id="s-address" placeholder="Complete home address…"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-student')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveStudent()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+          Save Student
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="modal-view-student">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3>Student Record</h3>
+          <p>Full details for this student.</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-view-student')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="view-student-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-view-student')">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="modal-course">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-course-title">Add Course</h3>
+          <p>Fill in the course information below.</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-course')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="return false;">
+          <input type="hidden" id="course-edit-id">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Course Name <span>*</span></label>
+              <input class="form-input" id="c-course_name" placeholder="e.g. Introduction to Programming">
+              <span class="form-error" id="err-c-course_name">Course name is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Course Code <span>*</span></label>
+              <input class="form-input" id="c-course_code" placeholder="e.g. IT101">
+              <span class="form-error" id="err-c-course_code">Course code is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department <span>*</span></label>
+              <input class="form-input" id="c-department" placeholder="e.g. College of IT">
+              <span class="form-error" id="err-c-department">Department is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Units <span>*</span></label>
+              <input class="form-input" id="c-units" type="number" min="1" max="6" placeholder="e.g. 3">
+              <span class="form-error" id="err-c-units">Units is required.</span>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="c-description" placeholder="Brief course description…"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-course')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCourse()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+          Save Course
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="modal-enrollment">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-enrollment-title">New Enrollment</h3>
+          <p>Enroll a student in a course.</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-enrollment')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="return false;">
+          <input type="hidden" id="enrollment-edit-id">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Student <span>*</span></label>
+              <select class="form-select" id="e-student_id">
+                <option value="">Select student…</option>
+              </select>
+              <span class="form-error" id="err-e-student_id">Please select a student.</span>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Course <span>*</span></label>
+              <select class="form-select" id="e-course_id">
+                <option value="">Select course…</option>
+              </select>
+              <span class="form-error" id="err-e-course_id">Please select a course.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">School Year <span>*</span></label>
+              <input class="form-input" id="e-school_year" placeholder="e.g. 2024-2025">
+              <span class="form-error" id="err-e-school_year">School year is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Semester <span>*</span></label>
+              <select class="form-select" id="e-semester">
+                <option value="">Select…</option>
+                <option>1st Sem</option>
+                <option>2nd Sem</option>
+                <option>Summer</option>
+              </select>
+              <span class="form-error" id="err-e-semester">Semester is required.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Grade</label>
+              <select class="form-select" id="e-grade">
+                <option value="">Not yet graded</option>
+                <option>1.0</option>
+                <option>1.25</option>
+                <option>1.5</option>
+                <option>1.75</option>
+                <option>2.0</option>
+                <option>2.25</option>
+                <option>2.5</option>
+                <option>2.75</option>
+                <option>3.0</option>
+                <option>5.0</option>
+                <option>INC</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Remarks</label>
+              <select class="form-select" id="e-remarks">
+                <option>Ongoing</option>
+                <option>Passed</option>
+                <option>Failed</option>
+                <option>Incomplete</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-enrollment')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEnrollment()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+          Save Enrollment
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-body" style="padding:28px 28px 0;">
+        <div class="confirm-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="m3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6h16Z" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
+        </div>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;margin-bottom:8px;"
+          id="confirm-title">Delete Record</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);" id="confirm-msg">Are you sure you want to delete this
+          record? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer" style="margin-top:20px;">
+        <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok-btn" onclick="">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="m3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6h16Z" />
+          </svg>
+          Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
